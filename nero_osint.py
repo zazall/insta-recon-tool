@@ -102,7 +102,7 @@ def web_scan(v):
       "security_headers":{k:h.get(k) for k in ("Strict-Transport-Security","Content-Security-Policy","X-Content-Type-Options","X-Frame-Options","Referrer-Policy","Permissions-Policy")},
       "technology_hints":[label for pat,label in pats if re.search(pat,body,re.I)],
       "robots_txt_status":robots.get("status"),"sitemap_status":sitemap.get("status"),
-      "links_sample":re.findall(r"(?:href|src)=[\\"']([^\\"'#]+)",body,re.I)[:40],
+      "links_sample":re.findall(r"""(?:href|src)=["']([^"'#]+)""",body,re.I)[:40],
       "caution":"Technology fingerprints are heuristic, not proof."}
 
 def tls_scan(v):
