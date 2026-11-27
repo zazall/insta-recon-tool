@@ -22,7 +22,8 @@ def domain(v):
     s = v.strip()
     if "://" in s: s = urllib.parse.urlsplit(s).hostname or ""
     s = s.split("/")[0].split(":")[0].strip(".").lower()
-    if not re.fullmatch(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}", s):
+    labels = s.split(".")
+    if len(s) > 253 or len(labels) < 2 or any(not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", x) for x in labels[:-1]) or not re.fullmatch(r"[a-z]{2,63}", labels[-1]):
         raise ValueError("Invalid domain name.")
     return s
 
@@ -74,13 +75,13 @@ def username_scan(v):
 
 def email_scan(v):
     e=v.strip()
-    if len(e)>254 or not re.fullmatch(r"[^@\\s]+@[^@\\s]+\\.[^@\\s]+",e): raise ValueError("Invalid email syntax.")
+    if len(e)>254 or e.count("@") != 1 or any(ch.isspace() for ch in e) or "." not in e.rsplit("@",1)[1]: raise ValueError("Invalid email syntax.")
     d=domain(e.rsplit("@",1)[1])
     return {"module":"email","target":e,"timestamp":stamp(),"syntax_valid":True,"domain":d,"mx":dns(d,"MX"),
       "caution":"Checks syntax and public MX records only; it does not verify mailbox existence or identify an owner."}
 
 def phone_scan(v):
-    return {"module":"phone","target":v,"timestamp":stamp(),"normalized_input":re.sub(r"[^\\d+]","",v),
+    return {"module":"phone","target":v,"timestamp":stamp(),"normalized_input":"".join(ch for ch in v if ch.isdigit() or ch=="+"),
       "caution":"Input normalization only. No subscriber lookup, tracking, or identity discovery."}
 
 def web_scan(v):
